@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>警察特考備勤表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#131c2e;
+    --ink-2:#1c2a45;
+    --paper:#f2ede2;
+    --paper-2:#e7dfcd;
+    --steel:#5c6577;
+    --steel-light:#8a92a3;
+    --siren:#c5432f;
+    --siren-deep:#8f2c1f;
+    --gold:#b8922f;
+    --line:rgba(19,28,46,0.14);
+    --line-dark:rgba(242,237,226,0.16);
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Noto Serif TC", serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:"Noto Sans TC", sans-serif;}
+  .mono{font-family:"Space Mono", monospace;}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 40px),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+    color:var(--paper);
+    padding:56px 24px 40px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px solid var(--siren);
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    top:-120px; right:-120px;
+    width:340px; height:340px;
+    border-radius:50%;
+    border:1px solid var(--line-dark);
+  }
+  .hero::after{
+    content:"";
+    position:absolute;
+    top:-80px; right:-80px;
+    width:260px; height:260px;
+    border-radius:50%;
+    border:1px solid var(--line-dark);
+  }
+  .hero-inner{max-width:1040px; margin:0 auto; position:relative; z-index:2;}
+  .eyebrow{
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:18px; font-weight:700;
+  }
+  .eyebrow .badge-dot{width:6px;height:6px;background:var(--siren);border-radius:50%;display:inline-block;}
+  h1.title{
+    font-size:clamp(30px,5vw,52px);
+    font-weight:900;
+    margin:0 0 6px;
+    letter-spacing:.01em;
+    line-height:1.15;
+  }
+  .subtitle{color:var(--steel-light); font-size:15px; margin:0 0 36px; font-family:"Noto Serif TC",serif;}
+
+  .countdown-row{
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:36px;
+    border-top:1px solid var(--line-dark);
+    padding-top:28px;
+  }
+  .countdown-main{display:flex; align-items:baseline; gap:14px;}
+  .countdown-num{
+    font-size:clamp(64px,11vw,120px);
+    font-weight:700;
+    line-height:1;
+    color:var(--paper);
+    letter-spacing:-.02em;
+  }
+  .countdown-unit{font-size:16px; color:var(--gold); font-weight:700; letter-spacing:.1em; padding-bottom:14px;}
+  .countdown-sub{font-size:13px; color:var(--steel-light); letter-spacing:.04em;}
+  .clock-bits{display:flex; gap:18px; margin-left:auto;}
+  .clock-bit{text-align:center;}
+  .clock-bit .n{font-size:26px; font-weight:700; color:var(--paper);}
+  .clock-bit .l{font-size:10px; color:var(--steel-light); letter-spacing:.16em; text-transform:uppercase;}
+  .exam-date-stamp{
+    border:1.5px solid var(--siren);
+    color:var(--siren);
+    font-size:11px;
+    letter-spacing:.14em;
+    padding:6px 12px;
+    border-radius:2px;
+    transform:rotate(-3deg);
+    font-weight:700;
+    white-space:nowrap;
+    align-self:center;
+  }
+
+  /* ===== SECTION SHELL ===== */
+  .section{max-width:1040px; margin:0 auto; padding:48px 24px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap;}
+  .section-num{font-family:"Space Mono",monospace; font-size:12px; color:var(--siren); letter-spacing:.1em; margin-bottom:4px; display:block;}
+  .section-title{font-size:24px; font-weight:900; font-family:"Noto Sans TC",sans-serif; margin:0;}
+  .section-desc{color:var(--steel); font-size:13.5px; max-width:520px;}
+
+  /* ===== SUBJECT LEGEND ===== */
+  .subject-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+  }
+  .subject-chip{
+    background:#fff;
+    border:1px solid var(--line);
+    border-left:5px solid var(--c);
+    padding:14px 14px;
+    border-radius:var(--radius);
+  }
+  .subject-chip .s-name{font-family:"Noto Sans TC",sans-serif; font-weight:700; font-size:14.5px; margin-bottom:8px;}
+  .subject-chip .s-progress-track{height:5px; background:var(--paper-2); border-radius:3px; overflow:hidden; margin-bottom:6px;}
+  .subject-chip .s-progress-fill{height:100%; background:var(--c);}
+  .subject-chip .s-meta{font-size:11px; color:var(--steel); font-family:"Space Mono",monospace;}
+
+  /* ===== OVERALL PROGRESS ===== */
+  .overall-card{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:var(--radius);
+    padding:26px 28px;
+    display:flex; align-items:center; gap:28px; flex-wrap:wrap;
+    margin-bottom:28px;
+  }
+  .overall-ring{position:relative; width:96px; height:96px; flex:none;}
+  .overall-ring svg{transform:rotate(-90deg);}
+  .overall-ring .pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:"Space Mono",monospace; font-weight:700; font-size:18px;
+  }
+  .overall-text .big{font-size:15px; font-weight:700; font-family:"Noto Sans TC",sans-serif; margin-bottom:4px;}
+  .overall-text .small{font-size:12.5px; color:var(--steel-light);}
+  .overall-actions{margin-left:auto; display:flex; gap:10px;}
+  .btn{
+    font-family:"Noto Sans TC",sans-serif;
+    font-size:12.5px; font-weight:700;
+    padding:9px 16px;
+    border-radius:2px;
+    border:1px solid var(--line-dark);
+    background:transparent;
+    color:var(--paper);
+    cursor:pointer;
+    letter-spacing:.03em;
+    transition:background .15s ease;
+  }
+  .btn:hover{background:rgba(255,255,255,0.08);}
+  .btn.primary{background:var(--siren); border-color:var(--siren); color:#fff;}
+  .btn.primary:hover{background:var(--siren-deep);}
+
+  /* ===== MONTH ACCORDION ===== */
+  .month-block{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:12px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .month-header{
+    display:flex; align-items:center; gap:14px;
+    padding:15px 18px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .month-header:hover{background:var(--paper);}
+  .month-header .m-title{font-family:"Noto Sans TC",sans-serif; font-weight:700; font-size:15px; flex:none;}
+  .month-header .m-caret{margin-left:auto; font-size:12px; color:var(--steel); transition:transform .2s ease;}
+  .month-block.open .m-caret{transform:rotate(180deg);}
+  .month-progress-track{flex:1; height:4px; background:var(--paper-2); border-radius:3px; overflow:hidden; max-width:220px;}
+  .month-progress-fill{height:100%; background:var(--gold);}
+  .month-count{font-family:"Space Mono",monospace; font-size:11.5px; color:var(--steel); flex:none;}
+
+  .day-list{display:none; border-top:1px solid var(--line);}
+  .month-block.open .day-list{display:block;}
+  .day-row{
+    display:grid;
+    grid-template-columns:76px 40px 1fr 90px;
+    align-items:center;
+    gap:10px;
+    padding:10px 18px;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  .day-row:last-child{border-bottom:none;}
+  .day-row.rest{background:var(--paper); color:var(--steel-light);}
+  .day-row .d-date{font-family:"Space Mono",monospace; font-size:12.5px; color:var(--steel);}
+  .day-row .d-week{
+    font-family:"Noto Sans TC",sans-serif; font-size:11px; font-weight:700;
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--paper-2); color:var(--steel);
+  }
+  .day-row.rest .d-week{background:transparent; border:1px dashed var(--line);}
+  .day-row .d-subject{display:flex; align-items:center; gap:8px; font-family:"Noto Sans TC",sans-serif; font-weight:500;}
+  .d-subject .dot{width:8px; height:8px; border-radius:50%; flex:none;}
+  .day-row .d-hours{font-size:11.5px; color:var(--steel); font-family:"Space Mono",monospace;}
+  .day-row.rest .d-subject{font-style:normal; letter-spacing:.05em;}
+  .check-wrap{display:flex; align-items:center; justify-content:flex-end; gap:8px;}
+  .check-box{
+    width:22px; height:22px;
+    border:1.5px solid var(--steel-light);
+    border-radius:3px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff;
+    flex:none;
+  }
+  .check-box.done{background:var(--siren); border-color:var(--siren);}
+  .check-box.done::after{content:"✓"; color:#fff; font-size:13px; font-weight:700;}
+  .day-row.today{outline:1.5px solid var(--siren); outline-offset:-1.5px; background:#fff8f2;}
+  .today-flag{font-size:10px; color:var(--siren); font-weight:700; letter-spacing:.08em;}
+
+  footer{
+    text-align:center; padding:34px 20px 46px; color:var(--steel);
+    font-size:12px; letter-spacing:.06em; font-family:"Noto Sans TC",sans-serif;
+  }
+
+  @media (max-width:560px){
+    .day-row{grid-template-columns:66px 30px 1fr 60px; font-size:12.5px; padding:9px 12px;}
+    .overall-card{flex-direction:column; align-items:flex-start;}
+    .overall-actions{margin-left:0;}
+    .clock-bits{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="badge-dot"></span>POLICE EXAMINATION READINESS LOG</div>
+    <h1 class="title">警察特考備勤表</h1>
+    <p class="subtitle">國文・警察法規概要・刑法概要・犯罪學概要・法學知識・英文　｜　每日 3 小時，六科輪讀</p>
+
+    <div class="countdown-row">
+      <div class="countdown-main">
+        <span class="countdown-num mono" id="daysLeft">--</span>
+        <span class="countdown-unit">天</span>
+      </div>
+      <div>
+        <div class="countdown-sub">距離 2027 年警察特考　考試日 2027/06/12</div>
+      </div>
+      <div class="clock-bits">
+        <div class="clock-bit"><div class="n mono" id="hBit">00</div><div class="l">時</div></div>
+        <div class="clock-bit"><div class="n mono" id="mBit">00</div><div class="l">分</div></div>
+        <div class="clock-bit"><div class="n mono" id="sBit">00</div><div class="l">秒</div></div>
+      </div>
+      <div class="exam-date-stamp">應考日　2027 / 06 / 12</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div>
+      <span class="section-num mono">01 — SUBJECTS</span>
+      <h2 class="section-title">六科進度</h2>
+    </div>
+    <div class="section-desc">依科目輪讀，避免單科疲乏；進度依下方勾選自動累計。</div>
+  </div>
+  <div class="subject-grid" id="subjectGrid"></div>
+</div>
+
+<div class="section" style="padding-top:0;">
+  <div class="section-head">
+    <div>
+      <span class="section-num mono">02 — DUTY ROSTER</span>
+      <h2 class="section-title">讀書計畫（2026/07/07 － 2027/06/10）</h2>
+    </div>
+    <div class="section-desc">每週日、週一休假；其餘每日安排 3 小時、單一科目。點擊月份展開，勾選已完成。</div>
+  </div>
+
+  <div class="overall-card">
+    <div class="overall-ring">
+      <svg width="96" height="96" viewBox="0 0 96 96">
+        <circle cx="48" cy="48" r="42" fill="none" stroke="rgba(242,237,226,0.15)" stroke-width="8"/>
+        <circle id="ringFill" cx="48" cy="48" r="42" fill="none" stroke="#c5432f" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/>
+      </svg>
+      <div class="pct" id="overallPct">0%</div>
+    </div>
+    <div class="overall-text">
+      <div class="big">總讀書進度</div>
+      <div class="small" id="overallDetail">已完成 0 / 243 天　｜　累積 0 小時</div>
+    </div>
+    <div class="overall-actions">
+      <button class="btn" id="expandAllBtn">全部展開</button>
+      <button class="btn" id="jumpTodayBtn">跳到今天</button>
+      <button class="btn primary" id="resetBtn">重設進度</button>
+    </div>
+  </div>
+
+  <div id="monthList"></div>
+</div>
+
+<footer>PREPARE TODAY · SERVE TOMORROW　—　考試日：2027 年 6 月 12 日</footer>
+
+<script>
+const SCHEDULE = [["2026-07-07",1,"國文"],["2026-07-08",2,"警察法規概要"],["2026-07-09",3,"刑法概要"],["2026-07-10",4,"犯罪學概要"],["2026-07-11",5,"法學知識"],["2026-07-12",6,null],["2026-07-13",0,null],["2026-07-14",1,"英文"],["2026-07-15",2,"國文"],["2026-07-16",3,"警察法規概要"],["2026-07-17",4,"刑法概要"],["2026-07-18",5,"犯罪學概要"],["2026-07-19",6,null],["2026-07-20",0,null],["2026-07-21",1,"法學知識"],["2026-07-22",2,"英文"],["2026-07-23",3,"國文"],["2026-07-24",4,"警察法規概要"],["2026-07-25",5,"刑法概要"],["2026-07-26",6,null],["2026-07-27",0,null],["2026-07-28",1,"犯罪學概要"],["2026-07-29",2,"法學知識"],["2026-07-30",3,"英文"],["2026-07-31",4,"國文"],["2026-08-01",5,"警察法規概要"],["2026-08-02",6,null],["2026-08-03",0,null],["2026-08-04",1,"刑法概要"],["2026-08-05",2,"犯罪學概要"],["2026-08-06",3,"法學知識"],["2026-08-07",4,"英文"],["2026-08-08",5,"國文"],["2026-08-09",6,null],["2026-08-10",0,null],["2026-08-11",1,"警察法規概要"],["2026-08-12",2,"刑法概要"],["2026-08-13",3,"犯罪學概要"],["2026-08-14",4,"法學知識"],["2026-08-15",5,"英文"],["2026-08-16",6,null],["2026-08-17",0,null],["2026-08-18",1,"國文"],["2026-08-19",2,"警察法規概要"],["2026-08-20",3,"刑法概要"],["2026-08-21",4,"犯罪學概要"],["2026-08-22",5,"法學知識"],["2026-08-23",6,null],["2026-08-24",0,null],["2026-08-25",1,"英文"],["2026-08-26",2,"國文"],["2026-08-27",3,"警察法規概要"],["2026-08-28",4,"刑法概要"],["2026-08-29",5,"犯罪學概要"],["2026-08-30",6,null],["2026-08-31",0,null],["2026-09-01",1,"法學知識"],["2026-09-02",2,"英文"],["2026-09-03",3,"國文"],["2026-09-04",4,"警察法規概要"],["2026-09-05",5,"刑法概要"],["2026-09-06",6,null],["2026-09-07",0,null],["2026-09-08",1,"犯罪學概要"],["2026-09-09",2,"法學知識"],["2026-09-10",3,"英文"],["2026-09-11",4,"國文"],["2026-09-12",5,"警察法規概要"],["2026-09-13",6,null],["2026-09-14",0,null],["2026-09-15",1,"刑法概要"],["2026-09-16",2,"犯罪學概要"],["2026-09-17",3,"法學知識"],["2026-09-18",4,"英文"],["2026-09-19",5,"國文"],["2026-09-20",6,null],["2026-09-21",0,null],["2026-09-22",1,"警察法規概要"],["2026-09-23",2,"刑法概要"],["2026-09-24",3,"犯罪學概要"],["2026-09-25",4,"法學知識"],["2026-09-26",5,"英文"],["2026-09-27",6,null],["2026-09-28",0,null],["2026-09-29",1,"國文"],["2026-09-30",2,"警察法規概要"],["2026-10-01",3,"刑法概要"],["2026-10-02",4,"犯罪學概要"],["2026-10-03",5,"法學知識"],["2026-10-04",6,null],["2026-10-05",0,null],["2026-10-06",1,"英文"],["2026-10-07",2,"國文"],["2026-10-08",3,"警察法規概要"],["2026-10-09",4,"刑法概要"],["2026-10-10",5,"犯罪學概要"],["2026-10-11",6,null],["2026-10-12",0,null],["2026-10-13",1,"法學知識"],["2026-10-14",2,"英文"],["2026-10-15",3,"國文"],["2026-10-16",4,"警察法規概要"],["2026-10-17",5,"刑法概要"],["2026-10-18",6,null],["2026-10-19",0,null],["2026-10-20",1,"犯罪學概要"],["2026-10-21",2,"法學知識"],["2026-10-22",3,"英文"],["2026-10-23",4,"國文"],["2026-10-24",5,"警察法規概要"],["2026-10-25",6,null],["2026-10-26",0,null],["2026-10-27",1,"刑法概要"],["2026-10-28",2,"犯罪學概要"],["2026-10-29",3,"法學知識"],["2026-10-30",4,"英文"],["2026-10-31",5,"國文"],["2026-11-01",6,null],["2026-11-02",0,null],["2026-11-03",1,"警察法規概要"],["2026-11-04",2,"刑法概要"],["2026-11-05",3,"犯罪學概要"],["2026-11-06",4,"法學知識"],["2026-11-07",5,"英文"],["2026-11-08",6,null],["2026-11-09",0,null],["2026-11-10",1,"國文"],["2026-11-11",2,"警察法規概要"],["2026-11-12",3,"刑法概要"],["2026-11-13",4,"犯罪學概要"],["2026-11-14",5,"法學知識"],["2026-11-15",6,null],["2026-11-16",0,null],["2026-11-17",1,"英文"],["2026-11-18",2,"國文"],["2026-11-19",3,"警察法規概要"],["2026-11-20",4,"刑法概要"],["2026-11-21",5,"犯罪學概要"],["2026-11-22",6,null],["2026-11-23",0,null],["2026-11-24",1,"法學知識"],["2026-11-25",2,"英文"],["2026-11-26",3,"國文"],["2026-11-27",4,"警察法規概要"],["2026-11-28",5,"刑法概要"],["2026-11-29",6,null],["2026-11-30",0,null],["2026-12-01",1,"犯罪學概要"],["2026-12-02",2,"法學知識"],["2026-12-03",3,"英文"],["2026-12-04",4,"國文"],["2026-12-05",5,"警察法規概要"],["2026-12-06",6,null],["2026-12-07",0,null],["2026-12-08",1,"刑法概要"],["2026-12-09",2,"犯罪學概要"],["2026-12-10",3,"法學知識"],["2026-12-11",4,"英文"],["2026-12-12",5,"國文"],["2026-12-13",6,null],["2026-12-14",0,null],["2026-12-15",1,"警察法規概要"],["2026-12-16",2,"刑法概要"],["2026-12-17",3,"犯罪學概要"],["2026-12-18",4,"法學知識"],["2026-12-19",5,"英文"],["2026-12-20",6,null],["2026-12-21",0,null],["2026-12-22",1,"國文"],["2026-12-23",2,"警察法規概要"],["2026-12-24",3,"刑法概要"],["2026-12-25",4,"犯罪學概要"],["2026-12-26",5,"法學知識"],["2026-12-27",6,null],["2026-12-28",0,null],["2026-12-29",1,"英文"],["2026-12-30",2,"國文"],["2026-12-31",3,"警察法規概要"],["2027-01-01",4,"刑法概要"],["2027-01-02",5,"犯罪學概要"],["2027-01-03",6,null],["2027-01-04",0,null],["2027-01-05",1,"法學知識"],["2027-01-06",2,"英文"],["2027-01-07",3,"國文"],["2027-01-08",4,"警察法規概要"],["2027-01-09",5,"刑法概要"],["2027-01-10",6,null],["2027-01-11",0,null],["2027-01-12",1,"犯罪學概要"],["2027-01-13",2,"法學知識"],["2027-01-14",3,"英文"],["2027-01-15",4,"國文"],["2027-01-16",5,"警察法規概要"],["2027-01-17",6,null],["2027-01-18",0,null],["2027-01-19",1,"刑法概要"],["2027-01-20",2,"犯罪學概要"],["2027-01-21",3,"法學知識"],["2027-01-22",4,"英文"],["2027-01-23",5,"國文"],["2027-01-24",6,null],["2027-01-25",0,null],["2027-01-26",1,"警察法規概要"],["2027-01-27",2,"刑法概要"],["2027-01-28",3,"犯罪學概要"],["2027-01-29",4,"法學知識"],["2027-01-30",5,"英文"],["2027-01-31",6,null],["2027-02-01",0,null],["2027-02-02",1,"國文"],["2027-02-03",2,"警察法規概要"],["2027-02-04",3,"刑法概要"],["2027-02-05",4,"犯罪學概要"],["2027-02-06",5,"法學知識"],["2027-02-07",6,null],["2027-02-08",0,null],["2027-02-09",1,"英文"],["2027-02-10",2,"國文"],["2027-02-11",3,"警察法規概要"],["2027-02-12",4,"刑法概要"],["2027-02-13",5,"犯罪學概要"],["2027-02-14",6,null],["2027-02-15",0,null],["2027-02-16",1,"法學知識"],["2027-02-17",2,"英文"],["2027-02-18",3,"國文"],["2027-02-19",4,"警察法規概要"],["2027-02-20",5,"刑法概要"],["2027-02-21",6,null],["2027-02-22",0,null],["2027-02-23",1,"犯罪學概要"],["2027-02-24",2,"法學知識"],["2027-02-25",3,"英文"],["2027-02-26",4,"國文"],["2027-02-27",5,"警察法規概要"],["2027-02-28",6,null],["2027-03-01",0,null],["2027-03-02",1,"刑法概要"],["2027-03-03",2,"犯罪學概要"],["2027-03-04",3,"法學知識"],["2027-03-05",4,"英文"],["2027-03-06",5,"國文"],["2027-03-07",6,null],["2027-03-08",0,null],["2027-03-09",1,"警察法規概要"],["2027-03-10",2,"刑法概要"],["2027-03-11",3,"犯罪學概要"],["2027-03-12",4,"法學知識"],["2027-03-13",5,"英文"],["2027-03-14",6,null],["2027-03-15",0,null],["2027-03-16",1,"國文"],["2027-03-17",2,"警察法規概要"],["2027-03-18",3,"刑法概要"],["2027-03-19",4,"犯罪學概要"],["2027-03-20",5,"法學知識"],["2027-03-21",6,null],["2027-03-22",0,null],["2027-03-23",1,"英文"],["2027-03-24",2,"國文"],["2027-03-25",3,"警察法規概要"],["2027-03-26",4,"刑法概要"],["2027-03-27",5,"犯罪學概要"],["2027-03-28",6,null],["2027-03-29",0,null],["2027-03-30",1,"法學知識"],["2027-03-31",2,"英文"],["2027-04-01",3,"國文"],["2027-04-02",4,"警察法規概要"],["2027-04-03",5,"刑法概要"],["2027-04-04",6,null],["2027-04-05",0,null],["2027-04-06",1,"犯罪學概要"],["2027-04-07",2,"法學知識"],["2027-04-08",3,"英文"],["2027-04-09",4,"國文"],["2027-04-10",5,"警察法規概要"],["2027-04-11",6,null],["2027-04-12",0,null],["2027-04-13",1,"刑法概要"],["2027-04-14",2,"犯罪學概要"],["2027-04-15",3,"法學知識"],["2027-04-16",4,"英文"],["2027-04-17",5,"國文"],["2027-04-18",6,null],["2027-04-19",0,null],["2027-04-20",1,"警察法規概要"],["2027-04-21",2,"刑法概要"],["2027-04-22",3,"犯罪學概要"],["2027-04-23",4,"法學知識"],["2027-04-24",5,"英文"],["2027-04-25",6,null],["2027-04-26",0,null],["2027-04-27",1,"國文"],["2027-04-28",2,"警察法規概要"],["2027-04-29",3,"刑法概要"],["2027-04-30",4,"犯罪學概要"],["2027-05-01",5,"法學知識"],["2027-05-02",6,null],["2027-05-03",0,null],["2027-05-04",1,"英文"],["2027-05-05",2,"國文"],["2027-05-06",3,"警察法規概要"],["2027-05-07",4,"刑法概要"],["2027-05-08",5,"犯罪學概要"],["2027-05-09",6,null],["2027-05-10",0,null],["2027-05-11",1,"法學知識"],["2027-05-12",2,"英文"],["2027-05-13",3,"國文"],["2027-05-14",4,"警察法規概要"],["2027-05-15",5,"刑法概要"],["2027-05-16",6,null],["2027-05-17",0,null],["2027-05-18",1,"犯罪學概要"],["2027-05-19",2,"法學知識"],["2027-05-20",3,"英文"],["2027-05-21",4,"國文"],["2027-05-22",5,"警察法規概要"],["2027-05-23",6,null],["2027-05-24",0,null],["2027-05-25",1,"刑法概要"],["2027-05-26",2,"犯罪學概要"],["2027-05-27",3,"法學知識"],["2027-05-28",4,"英文"],["2027-05-29",5,"國文"],["2027-05-30",6,null],["2027-05-31",0,null],["2027-06-01",1,"警察法規概要"],["2027-06-02",2,"刑法概要"],["2027-06-03",3,"犯罪學概要"],["2027-06-04",4,"法學知識"],["2027-06-05",5,"英文"],["2027-06-06",6,null],["2027-06-07",0,null],["2027-06-08",1,"國文"],["2027-06-09",2,"警察法規概要"],["2027-06-10",3,"刑法概要"]];
+
+const SUBJECTS = ["國文","警察法規概要","刑法概要","犯罪學概要","法學知識","英文"];
+const SUBJECT_COLORS = {
+  "國文":"#c5432f",
+  "警察法規概要":"#1c2a45",
+  "刑法概要":"#b8922f",
+  "犯罪學概要":"#4a6b5a",
+  "法學知識":"#6a4c93",
+  "英文":"#2f6690"
+};
+const WEEK_LABEL = ["一","二","三","四","五","六","日"]; // index matches stored weekday (Mon=0…Sun=6)
+const EXAM_DATE = new Date("2027-06-12T00:00:00+08:00");
+const STORAGE_KEY = "police-exam-progress-v1";
+const todayStr = new Date().toISOString().slice(0,10);
+
+let progress = {}; // { "2026-07-07": true }
+
+/* ---------- Countdown ---------- */
+function tickCountdown(){
+  const now = new Date();
+  let diff = EXAM_DATE - now;
+  if(diff < 0) diff = 0;
+  const totalSec = Math.floor(diff/1000);
+  const days = Math.floor(totalSec/86400);
+  const hours = Math.floor((totalSec%86400)/3600);
+  const mins = Math.floor((totalSec%3600)/60);
+  const secs = totalSec%60;
+  document.getElementById('daysLeft').textContent = days;
+  document.getElementById('hBit').textContent = String(hours).padStart(2,'0');
+  document.getElementById('mBit').textContent = String(mins).padStart(2,'0');
+  document.getElementById('sBit').textContent = String(secs).padStart(2,'0');
+}
+tickCountdown();
+setInterval(tickCountdown, 1000);
+
+/* ---------- Storage ---------- */
+async function loadProgress(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){ progress = JSON.parse(res.value); }
+  }catch(e){ progress = {}; }
+  render();
+}
+async function saveProgress(){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(progress), false); }
+  catch(e){ console.error('save failed', e); }
+}
+
+/* ---------- Build subject legend ---------- */
+function renderSubjectLegend(){
+  const grid = document.getElementById('subjectGrid');
+  grid.innerHTML = '';
+  SUBJECTS.forEach(sub=>{
+    const total = SCHEDULE.filter(d=>d[2]===sub).length;
+    const done = SCHEDULE.filter(d=>d[2]===sub && progress[d[0]]).length;
+    const pct = total? Math.round(done/total*100) : 0;
+    const el = document.createElement('div');
+    el.className = 'subject-chip';
+    el.style.setProperty('--c', SUBJECT_COLORS[sub]);
+    el.innerHTML = `
+      <div class="s-name">${sub}</div>
+      <div class="s-progress-track"><div class="s-progress-fill" style="width:${pct}%"></div></div>
+      <div class="s-meta">${done} / ${total} 天　·　${done*3}h</div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+/* ---------- Build overall progress ---------- */
+function renderOverall(){
+  const studyDays = SCHEDULE.filter(d=>d[2]);
+  const total = studyDays.length;
+  const done = studyDays.filter(d=>progress[d[0]]).length;
+  const pct = total? Math.round(done/total*100) : 0;
+  document.getElementById('overallPct').textContent = pct + '%';
+  document.getElementById('overallDetail').textContent = `已完成 ${done} / ${total} 天　｜　累積 ${done*3} 小時`;
+  const circumference = 264;
+  const offset = circumference - (circumference * pct/100);
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+}
+
+/* ---------- Build month accordion ---------- */
+function monthKey(dateStr){ return dateStr.slice(0,7); }
+function monthLabel(key){
+  const [y,m] = key.split('-');
+  return `${y} 年 ${parseInt(m,10)} 月`;
+}
+
+function renderMonths(){
+  const container = document.getElementById('monthList');
+  container.innerHTML = '';
+  const months = {};
+  SCHEDULE.forEach(d=>{
+    const k = monthKey(d[0]);
+    if(!months[k]) months[k] = [];
+    months[k].push(d);
+  });
+
+  Object.keys(months).forEach(key=>{
+    const days = months[key];
+    const studyDays = days.filter(d=>d[2]);
+    const doneCount = studyDays.filter(d=>progress[d[0]]).length;
+    const pct = studyDays.length? Math.round(doneCount/studyDays.length*100) : 0;
+
+    const block = document.createElement('div');
+    block.className = 'month-block';
+    block.dataset.month = key;
+    if(days.some(d=>d[0]===todayStr)) block.classList.add('open');
+
+    const header = document.createElement('div');
+    header.className = 'month-header';
+    header.innerHTML = `
+      <span class="m-title">${monthLabel(key)}</span>
+      <div class="month-progress-track"><div class="month-progress-fill" style="width:${pct}%"></div></div>
+      <span class="month-count mono">${doneCount}/${studyDays.length}</span>
+      <span class="m-caret">▾</span>
+    `;
+    header.addEventListener('click', ()=> block.classList.toggle('open'));
+
+    const list = document.createElement('div');
+    list.className = 'day-list';
+
+    days.forEach(d=>{
+      const [dateStr, weekday, subject] = d;
+      const isRest = !subject;
+      const row = document.createElement('div');
+      row.className = 'day-row' + (isRest? ' rest':'') + (dateStr===todayStr? ' today':'');
+      const dayNum = parseInt(dateStr.slice(8,10),10);
+      const mm = parseInt(dateStr.slice(5,7),10);
+
+      const checkedNow = !!progress[dateStr];
+
+      row.innerHTML = `
+        <div class="d-date mono">${mm}/${String(dayNum).padStart(2,'0')}${dateStr===todayStr? ' <span class=\"today-flag\">今天</span>':''}</div>
+        <div class="d-week">${WEEK_LABEL[weekday]}</div>
+        <div class="d-subject">${isRest? '<span style="color:var(--steel-light)">休假日</span>' : `<span class="dot" style="background:${SUBJECT_COLORS[subject]}"></span>${subject}`}</div>
+        ${isRest
+          ? `<div class="d-hours" style="text-align:right;">－</div>`
+          : `<div class="check-wrap"><span class="d-hours">3h</span><div class="check-box ${checkedNow?'done':''}" data-date="${dateStr}"></div></div>`
+        }
+      `;
+      list.appendChild(row);
+    });
+
+    block.appendChild(header);
+    block.appendChild(list);
+    container.appendChild(block);
+  });
+
+  container.querySelectorAll('.check-box').forEach(box=>{
+    box.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const date = box.dataset.date;
+      progress[date] = !progress[date];
+      box.classList.toggle('done');
+      saveProgress();
+      renderOverall();
+      renderSubjectLegend();
+      updateMonthHeader(monthKey(date));
+    });
+  });
+}
+
+function updateMonthHeader(key){
+  const block = document.querySelector(`.month-block[data-month="${key}"]`);
+  if(!block) return;
+  const days = SCHEDULE.filter(d=>monthKey(d[0])===key);
+  const studyDays = days.filter(d=>d[2]);
+  const doneCount = studyDays.filter(d=>progress[d[0]]).length;
+  const pct = studyDays.length? Math.round(doneCount/studyDays.length*100) : 0;
+  block.querySelector('.month-progress-fill').style.width = pct + '%';
+  block.querySelector('.month-count').textContent = `${doneCount}/${studyDays.length}`;
+}
+
+function render(){
+  renderSubjectLegend();
+  renderOverall();
+  renderMonths();
+}
+
+document.getElementById('expandAllBtn').addEventListener('click', ()=>{
+  const blocks = document.querySelectorAll('.month-block');
+  const allOpen = Array.from(blocks).every(b=>b.classList.contains('open'));
+  blocks.forEach(b=> b.classList.toggle('open', !allOpen));
+  document.getElementById('expandAllBtn').textContent = allOpen? '全部展開' : '全部收合';
+});
+
+document.getElementById('jumpTodayBtn').addEventListener('click', ()=>{
+  const key = monthKey(todayStr);
+  const block = document.querySelector(`.month-block[data-month="${key}"]`);
+  if(block){
+    block.classList.add('open');
+    block.scrollIntoView({behavior:'smooth', block:'start'});
+  } else {
+    alert('目前日期不在讀書計畫範圍內（2026/07/07 － 2027/06/10）。');
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('確定要重設所有讀書進度嗎？此動作無法復原。')){
+    progress = {};
+    saveProgress();
+    render();
+  }
+});
+
+loadProgress();
+</script>
+</body>
+</html>
